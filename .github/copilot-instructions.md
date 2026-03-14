@@ -83,27 +83,29 @@ Sound Card Input ──► AudioEngine (waveIn) ──► Snapshot
 ## UI Layout
 
 ```
-┌─ Audio Signal Generator & Analyzer ──────────────────────┐
-│ GENERATOR SYGNAŁU                                        │
-│ Wyjście: [Select ▼ device] [Start] [Stop]  Status: ...  │
-│ Przebieg: [Select ▼ waveform]                            │
-│ Częstotliwość: ═══════════╪══════════  440 Hz            │
-│ Amplituda:     ═══════════╪══════════  50%               │
-│                                                           │
-│ ANALIZATOR                                                │
-│ Wejście: [Select ▼ device] [Start] [Stop] ☐ Inwersja    │
-│                                                           │
-│ Sygnał wyjściowy (generator)                             │
-│ ┌──────────── Chart: Output ─────────────┐               │
-│ └────────────────────────────────────────┘               │
-│ Sygnał wejściowy (line-in)                               │
-│ ┌──────────── Chart: Input ──────────────┐               │
-│ └────────────────────────────────────────┘               │
-│ Porównanie (wyjście − wejście)                           │
-│ ┌──────────── Chart: Compare ────────────┐               │
-│ └────────────────────────────────────────┘               │
-└──────────────────────────────────────────────────────────┘
+┌─ Audio Signal Generator & Analyzer ─────────────── 900×750 ┐
+│ ▶ GENERATOR SYGNAŁU                                        │
+│ Wyjście: [Select ▼ device    ] [Start] [Stop] Status: ... │
+│ Przebieg: [Select ▼ waveform ]                             │
+│ Częstotliwość: ═══════════╪══════════  440 Hz              │
+│ Amplituda:     ═══════════╪══════════  50%                 │
+│ ──────────────────────────────────────────────────────────  │
+│ ▶ ANALIZATOR                                               │
+│ Wejście: [Select ▼ device    ] [Start] [Stop] ☐ Inwersja  │
+│ ──────────────────────────────────────────────────────────  │
+│ Sygnał wyjściowy (generator)                               │
+│ ┌──────────── Chart: Output ─────────────┐  130 px         │
+│ └────────────────────────────────────────┘                  │
+│ Sygnał wejściowy (line-in)                                 │
+│ ┌──────────── Chart: Input ──────────────┐  130 px         │
+│ └────────────────────────────────────────┘                  │
+│ Porównanie (wyjście − wejście)                             │
+│ ┌──────────── Chart: Compare ────────────┐  130 px         │
+│ └────────────────────────────────────────┘                  │
+└────────────────────────────────────────────────────────────┘
 ```
+
+Sections are separated by etched horizontal lines. Charts are 130 px tall each.
 
 ### Dark Theme (Catppuccin Mocha)
 
@@ -210,6 +212,8 @@ The library automatically links `gdi32`, `comctl32`, and `winmm`.
 11. **Do not delete** components added to SimpleWindow — window manages their memory
 12. **Dark theme:** Use constants from `theme.h` (CLR_* prefix)
 13. **Polling pattern:** `loop()` runs at ~30 FPS (33ms throttle), polls trackbar positions and chart data
+14. **Chart batch rendering:** Use `addDataPoints()` for audio buffers — each batch marks `isNewSegment` on first point so Chart breaks the line between non-contiguous batches (no diagonal artifacts)
+15. **Data thinning:** Snapshot (256 samples) is thinned 4:1 → 64 points per chart update to reduce rendering load
 
 ### Adding New Waveform Types
 

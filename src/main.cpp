@@ -13,7 +13,7 @@
 // setup() — Inicjalizacja aplikacji
 // ============================================================================
 void setup() {
-    window = new SimpleWindow(900, 640, "Audio Signal Generator & Analyzer", 101);
+    window = new SimpleWindow(900, 750, "Audio Signal Generator & Analyzer", 101);
     window->init();
 
     window->onClose([]() {
@@ -23,6 +23,8 @@ void setup() {
 
     createUI(window);
     enumDevices();
+    audioEngine.setDownsampleFactor(1);  // Full 44.1kHz resolution for high frequencies
+    updateTimeWindow(currentFreq);
 }
 
 // ============================================================================

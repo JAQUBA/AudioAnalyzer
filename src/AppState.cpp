@@ -39,6 +39,7 @@ bool            invertPhase     = false;
 DWORD           lastPollTime    = 0;
 int             lastFreqPos     = -1;
 int             lastAmpPos      = -1;
+double          currentFreq     = 440.0;
 
 std::vector<std::string> outputDeviceNames;
 std::vector<std::string> inputDeviceNames;
@@ -75,7 +76,9 @@ void pollTrackbars() {
     if (freqPos != lastFreqPos) {
         lastFreqPos = freqPos;
         double freq = 20.0 * pow(1000.0, freqPos / 1000.0);
+        currentFreq = freq;
         audioEngine.getWaveGen().setFrequency(freq);
+        updateTimeWindow(freq);
 
         wchar_t buf[32];
         if (freq >= 1000.0)
@@ -96,6 +99,22 @@ void pollTrackbars() {
         buf[15] = 0;
         if (lblAmpValue) lblAmpValue->setText(buf);
     }
+}
+
+// ============================================================================
+// Skalowanie okna czasowego — liczba cykli rosnie logarytmicznie z freq
+// 20Hz→4 cykle, 200Hz→8, 2kHz→12, 20kHz→16
+// ============================================================================
+void updateTimeWindow(double freq) {
+    double cycles = 4.0 + 4.0 * log10(freq / 20.0);
+    if (cycles < 3.0) cycles = 3.0;
+    if (cycles > 20.0) cycles = 20.0;
+
+    double tw = cycles / freq;
+    if (tw > 2.0) tw = 2.0;
+    if (chartOutput)  chartOutput->setTimeWindow(tw);
+    if (chartInput)   chartInput->setTimeWindow(tw);
+    if (chartCompare) chartCompare->setTimeWindow(tw);
 }
 
 // ============================================================================
@@ -121,26 +140,31 @@ void updateCharts() {
         hasLastInput = true;
     }
 
-    // Wykres wyjsciowy
+    // Czas trwania jednego snapshotu audio
+    const double durationMs = (double)AUDIO_BUFFER_SAMPLES / (double)AUDIO_SAMPLE_RATE * 1000.0;
+
+    // Wykres wyjsciowy — pelna rozdzielczosc (256 probek)
     if (gotOut && chartOutput) {
-        for (int i = 0; i < outCount; i++)
-            chartOutput->addDataPoint(outBuf[i], L"");
+        chartOutput->addDataPoints(outBuf, outCount, durationMs);
     }
 
     // Wykres wejsciowy (z opcjonalna inwersja)
     if (gotIn && chartInput) {
+        double buf[AUDIO_SNAPSHOT_SIZE];
         double sign = invertPhase ? -1.0 : 1.0;
-        for (int i = 0; i < inCount; i++)
-            chartInput->addDataPoint(sign * inBuf[i], L"");
+        for (int i = 0; i < inCount; i++) buf[i] = sign * inBuf[i];
+        chartInput->addDataPoints(buf, inCount, durationMs);
     }
 
     // Wykres porownawczy (roznica: output - display_input)
     if ((gotOut || gotIn) && hasLastOutput && hasLastInput && chartCompare) {
         int count = lastOutputCount < lastInputCount ? lastOutputCount : lastInputCount;
+        double buf[AUDIO_SNAPSHOT_SIZE];
         for (int i = 0; i < count; i++) {
             double inVal = invertPhase ? -lastInputBuf[i] : lastInputBuf[i];
-            chartCompare->addDataPoint(lastOutputBuf[i] - inVal, L"");
+            buf[i] = lastOutputBuf[i] - inVal;
         }
+        chartCompare->addDataPoints(buf, count, durationMs);
     }
 }
 

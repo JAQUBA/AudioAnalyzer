@@ -50,6 +50,7 @@ extern bool            invertPhase;
 extern DWORD           lastPollTime;
 extern int             lastFreqPos;
 extern int             lastAmpPos;
+extern double          currentFreq;
 
 extern std::vector<std::string> outputDeviceNames;
 extern std::vector<std::string> inputDeviceNames;
@@ -69,6 +70,7 @@ extern bool            hasLastInput;
 void enumDevices();
 void pollTrackbars();
 void updateCharts();
+void updateTimeWindow(double freq);
 void startOutput();
 void stopOutput();
 void startInput();
