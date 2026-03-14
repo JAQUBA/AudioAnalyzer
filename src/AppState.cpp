@@ -140,8 +140,10 @@ void updateCharts() {
         hasLastInput = true;
     }
 
-    // Czas trwania jednego snapshotu audio
-    const double durationMs = (double)AUDIO_BUFFER_SAMPLES / (double)AUDIO_SAMPLE_RATE * 1000.0;
+    // Czas trwania jednego snapshotu audio (based on actual negotiated rate)
+    uint32_t rate = audioEngine.getActualSampleRate();
+    if (rate == 0) rate = AUDIO_SAMPLE_RATE;
+    const double durationMs = (double)AUDIO_BUFFER_SAMPLES / (double)rate * 1000.0;
 
     // Wykres wyjsciowy — pelna rozdzielczosc (256 probek)
     if (gotOut && chartOutput) {
@@ -178,7 +180,10 @@ void startOutput() {
     if (sel < 0) sel = 0;
 
     if (audioEngine.startOutput(sel)) {
-        if (lblStatus) lblStatus->setText(L"Wyj\x015Bcie audio: aktywne");
+        wchar_t buf[64];
+        _snwprintf(buf, 63, L"Wyj\x015Bcie: %u Hz", audioEngine.getActualSampleRate());
+        buf[63] = 0;
+        if (lblStatus) lblStatus->setText(buf);
     } else {
         if (lblStatus) lblStatus->setText(L"B\x0142\x0105d otwarcia wyj\x015Bcia audio!");
     }
@@ -196,7 +201,10 @@ void startInput() {
     if (sel < 0) sel = 0;
 
     if (audioEngine.startInput(sel)) {
-        if (lblStatus) lblStatus->setText(L"Wej\x015Bcie audio: aktywne");
+        wchar_t buf[64];
+        _snwprintf(buf, 63, L"Wej\x015Bcie: %u Hz", audioEngine.getActualSampleRate());
+        buf[63] = 0;
+        if (lblStatus) lblStatus->setText(buf);
     } else {
         if (lblStatus) lblStatus->setText(L"B\x0142\x0105d otwarcia wej\x015Bcia audio!");
     }

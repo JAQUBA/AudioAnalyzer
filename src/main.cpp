@@ -23,7 +23,8 @@ void setup() {
 
     createUI(window);
     enumDevices();
-    audioEngine.setDownsampleFactor(1);  // Full 44.1kHz resolution for high frequencies
+    audioEngine.setDownsampleFactor(1);  // Full resolution for high frequencies
+    audioEngine.setSampleRate(192000);   // Request max; auto-negotiates to device capability
     updateTimeWindow(currentFreq);
 }
 
