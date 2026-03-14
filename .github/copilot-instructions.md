@@ -60,13 +60,15 @@ Sound Card Input ──► AudioEngine (waveIn) ──► Snapshot
 
 | Parameter | Value |
 |---|---|
-| Sample rate | 44100 Hz |
+| Sample rate | Auto-negotiated (tries 192000 → 96000 → 48000 → 44100 Hz) |
 | Bit depth | 16-bit PCM |
 | Channels | Mono |
-| Buffer size | 2048 samples |
-| Buffering | Double-buffering (2 buffers × output + 2 × input) |
-| Downsample | 8:1 (256 samples per snapshot) |
+| Buffer size | 4096 samples |
+| Buffering | Triple-buffering (3 buffers × output + 3 × input) |
+| Downsample | 1:1 (full resolution — 4096 samples per snapshot) |
 | Threading | `CreateThread` + `CALLBACK_EVENT` |
+
+> **Sample rate auto-negotiation:** `setSampleRate(192000)` requests 192 kHz. `startOutput()` / `startInput()` try the preferred rate first, then fall back through 192k → 96k → 48k → 44.1k until the device accepts. Use `getActualSampleRate()` to query the negotiated rate.
 
 ### Waveform Types
 
@@ -132,6 +134,14 @@ Logarithmic mapping: position 0–1000 → frequency 20 Hz – 20 kHz
 ```cpp
 double freq = 20.0 * pow(1000.0, pos / 1000.0);
 ```
+
+### Chart Mode — Oscilloscope (Trigger + Virtual Time Base)
+
+Charts operate in oscilloscope mode with:
+- **Trigger:** Rising zero-crossing sync (backward search from newest data). Enabled on all 3 charts via `setTriggerEnabled(true)`. Chart retains 3× timeWindow of data to find a valid trigger point.
+- **Virtual time base:** `addDataPoints()` distributes timestamps using exact sample-rate-derived durations (not wall-clock `steady_clock::now()`). Chained batches use `startTime + batchDuration` as end time, eliminating jitter.
+- **Logarithmic cycle scaling:** Time window auto-adjusts to show 4–20 cycles depending on frequency: `cycles = 4 + 4 * log10(freq / 20)`. Managed by `updateTimeWindow(freq)` in `AppState.cpp`.
+- **Line width:** 1 px (via `setLineWidth(1)`) for maximum precision.
 
 ### Phase Inversion
 
@@ -212,8 +222,11 @@ The library automatically links `gdi32`, `comctl32`, and `winmm`.
 11. **Do not delete** components added to SimpleWindow — window manages their memory
 12. **Dark theme:** Use constants from `theme.h` (CLR_* prefix)
 13. **Polling pattern:** `loop()` runs at ~30 FPS (33ms throttle), polls trackbar positions and chart data
-14. **Chart batch rendering:** Use `addDataPoints()` for audio buffers — each batch marks `isNewSegment` on first point so Chart breaks the line between non-contiguous batches (no diagonal artifacts)
-15. **Data thinning:** Snapshot (256 samples) is thinned 4:1 → 64 points per chart update to reduce rendering load
+14. **Chart batch rendering:** Use `addDataPoints()` for audio buffers — each batch marks `isNewSegment` on first point so Chart breaks the line between non-contiguous batches (no diagonal artifacts). Uses virtual time base (sample-rate-derived, not wall-clock) for stable oscilloscope display.
+15. **Full resolution:** Downsample = 1, snapshot = 4096 samples — full buffer sent to charts with no thinning.
+16. **Trigger mode:** All 3 charts use `setTriggerEnabled(true)` — backward zero-crossing sync for stable waveform display.
+17. **Logarithmic time window:** `updateTimeWindow(freq)` adjusts chart time window to show 4–20 cycles depending on frequency (`4 + 4 * log10(freq/20)`).
+18. **Auto sample rate:** `audioEngine.setSampleRate(192000)` in `setup()` — auto-negotiates down if device doesn't support. Use `audioEngine.getActualSampleRate()` for actual rate.
 
 ### Adding New Waveform Types
 
