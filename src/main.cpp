@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 JAQUBA (https://github.com/JAQUBA)
+
 // ============================================================================
 // Audio Signal Generator & Analyzer
 // Bazuje na: https://github.com/JAQUBA/JQB_WindowsLib

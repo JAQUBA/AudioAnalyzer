@@ -87,11 +87,11 @@ Sound Card Input ──► AudioEngine (waveIn) ──► Snapshot
 
 | Parameter | Value |
 |---|---|
-| Sample rate | 44100 Hz |
+| Sample rate | Auto-negotiated (192k → 96k → 48k → 44.1k Hz) |
 | Bit depth | 16-bit PCM |
 | Channels | Mono |
-| Buffer size | 2048 samples |
-| Buffering | Double-buffering |
+| Buffer size | 4096 samples |
+| Buffering | Triple-buffering |
 | Chart update | ~30 FPS |
 
 ## Project Structure
