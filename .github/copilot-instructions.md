@@ -169,9 +169,9 @@ This allows testing signal integrity through loopback cables or audio equipment.
 ```
 AudioAnalyzer/
 ├── platformio.ini              # PlatformIO config
-├── app.manifest                # Windows Common Controls v6
-├── resources.rc                # Icon + manifest resource
 ├── resources/
+│   ├── app.manifest            # Windows Common Controls v6
+│   ├── resources.rc            # Icon + manifest resource
 │   └── icon.ico                # Application icon (sine wave)
 ├── .github/
 │   └── copilot-instructions.md # This file

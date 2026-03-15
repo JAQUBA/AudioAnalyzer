@@ -99,9 +99,9 @@ Sound Card Input ──► AudioEngine (waveIn) ──► Snapshot
 ```
 AudioAnalyzer/
 ├── platformio.ini          # Build configuration
-├── app.manifest            # Windows Common Controls v6
-├── resources.rc            # Application resources (icon, manifest)
 ├── resources/
+│   ├── app.manifest        # Windows Common Controls v6
+│   ├── resources.rc        # Application resources (icon, manifest)
 │   └── icon.ico            # Application icon
 ├── LICENSE                 # MIT License
 └── src/
